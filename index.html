@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Câmera com Moldura 1080x1920</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: #000;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    /* ÁREA REAL 1080×1920 */
+    #viewport {
+        width: 1080px;
+        height: 1920px;
+        position: relative;
+        background: #000;
+        overflow: hidden;
+        transform-origin: top left;
+    }
+
+    /* CÂMERA – SEM ZOOM, SEM CORTE */
+    #camera {
+        position: absolute;
+        width: 1080px;
+        height: 1920px;
+        top: 0;
+        left: 0;
+        object-fit: contain !important;
+        background: #000;
+        z-index: 1;
+    }
+
+    /* MOLDURA 1080×1920 NA FRENTE DE TUDO */
+    #frame {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        pointer-events: none;
+        z-index: 5;
+    }
+
+    /* BOTÕES PEQUENOS BRANCOS NA FRENTE */
+    #controls {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 12px;
+        z-index: 99999;
+    }
+
+    .btn {
+        background: white;
+        color: black;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+    <video id="camera" autoplay playsinline></video>
+    <img id="frame" src="moldura.png">
+</div>
+
+<!-- BOTÕES NA FRENTE -->
+<div id="controls">
+    <button id="btnFoto" class="btn">📸 Tirar Foto</button>
+    <button id="btnVideo" class="btn">🎥 Gravar Vídeo</button>
+    <button id="btnFlip" class="btn">🔄 Inverter Câmera</button>
+</div>
+
+<script>
+/* AJUSTE DE ESCALA PARA CABER NA TELA SEM CORTAR */
+function ajustarEscala() {
+    const viewport = document.getElementById("viewport");
+    let escala = window.innerWidth / 1080;
+    viewport.style.transform = `scale(${escala})`;
+}
+ajustarEscala();
+window.onresize = ajustarEscala;
+
+/* ABRIR CÂMERA */
+let usandoFrontal = false;
+
+async function abrirCamera() {
+    const videoConstraints = {
+        width: { ideal: 1080 },
+        height: { ideal: 1920 },
+        facingMode: usandoFrontal ? "user" : "environment"
+    };
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false
+    });
+
+    document.getElementById("camera").srcObject = stream;
+}
+
+abrirCamera();
+
+/* INVERTER CÂMERA */
+document.getElementById("btnFlip").onclick = () => {
+    usandoFrontal = !usandoFrontal;
+    abrirCamera();
+};
+</script>
+
+</body>
+</html>
